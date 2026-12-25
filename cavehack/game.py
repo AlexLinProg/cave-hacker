@@ -1,7 +1,7 @@
-import base64
+import random
 import sys
 
-from .task import Task
+from .halls import all_halls
 
 INTRO = """
 Ты очнулся в темной пещере. На стене мигает старый терминал,
@@ -15,21 +15,6 @@ def ask(prompt):
     except (EOFError, KeyboardInterrupt):
         print()
         return "выход"
-
-
-def demo_task():
-    word = "факел"
-    code = base64.b64encode(word.encode()).decode()
-    return Task(
-        id="demo",
-        title="Надпись на стене",
-        text=f"На стене выбито: {code}\nЧто тут написано?",
-        answer=word,
-        hints=[
-            "Знак = в конце часто бывает у base64",
-            "Попробуй: python -c \"import base64; print(base64.b64decode('...').decode())\"",
-        ],
-    )
 
 
 def play_task(task):
@@ -54,7 +39,16 @@ def play_task(task):
         print("Не то. Попробуй еще")
 
 
+def play_hall(hall, seed):
+    print(f"\n### {hall.name} ###")
+    print(hall.intro)
+    for task in hall.tasks(seed):
+        if not play_task(task):
+            return
+
+
 def main():
+    seed = random.randrange(10**6)
     print(INTRO)
     while True:
         print("1. Начать")
@@ -64,7 +58,8 @@ def main():
             print("Факел погас. До встречи)")
             return
         if choice == "1":
-            play_task(demo_task())
+            for hall in all_halls():
+                play_hall(hall, seed)
         else:
             print("Не понял, выбери пункт из меню")
 
