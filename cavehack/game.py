@@ -25,16 +25,29 @@ def demo_task():
         title="Надпись на стене",
         text=f"На стене выбито: {code}\nЧто тут написано?",
         answer=word,
+        hints=[
+            "Знак = в конце часто бывает у base64",
+            "Попробуй: python -c \"import base64; print(base64.b64decode('...').decode())\"",
+        ],
     )
 
 
 def play_task(task):
     print(f"\n== {task.title} ==")
     print(task.text)
+    print("(подсказка - если застрял, выход - в меню)")
+    hints_used = 0
     while True:
         guess = ask("ответ> ")
         if guess == "выход":
             return False
+        if guess in ("подсказка", "?"):
+            if hints_used < len(task.hints):
+                print("Подсказка:", task.hints[hints_used])
+                hints_used += 1
+            else:
+                print("Подсказок больше нет, дальше сам)")
+            continue
         if task.is_correct(guess):
             print("Верно! Стена дрогнула и отъехала в сторону")
             return True
