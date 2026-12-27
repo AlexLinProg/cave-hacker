@@ -1,4 +1,5 @@
 import base64
+from urllib.parse import quote
 
 from ..task import Task
 from ..words import EN, RU
@@ -53,9 +54,25 @@ def binary_word(rng):
     )
 
 
+def url_word(rng):
+    word = rng.choice(RU)
+    code = quote(f"/cave?door={word}")
+    return Task(
+        id="enc_url",
+        title="Адрес из ракушек",
+        text=f"Ракушки сложены в строку:\n{code}\nКакое слово в параметре door?",
+        answer=word,
+        hints=[
+            "Так браузер записывает адреса, в которых есть не латинские символы",
+            "%D1%84 - это два байта одной русской буквы в UTF-8",
+            "from urllib.parse import unquote",
+        ],
+    )
+
+
 HALL = Hall(
     id="encodings",
     name="Зал кодировок",
     intro="Стены исписаны странными знаками. Это не шифр, просто другой способ записать те же байты.",
-    makers=[b64_word, hex_word, binary_word],
+    makers=[b64_word, hex_word, binary_word, url_word],
 )
