@@ -56,7 +56,7 @@ def binary_word(rng):
 
 def url_word(rng):
     word = rng.choice(RU)
-    code = quote(f"/cave?door={word}")
+    code = "/cave?door=" + quote(word)
     return Task(
         id="enc_url",
         title="Адрес из ракушек",
