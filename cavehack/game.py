@@ -1,6 +1,6 @@
-import random
 import sys
 
+from . import save
 from .halls import all_halls
 
 INTRO = """
@@ -55,17 +55,23 @@ def play_hall(hall, state):
     print(f"\n### {hall.name} ###")
     print(hall.intro)
     for task in hall.tasks(state["seed"]):
-        if play_task(task, state) == QUIT:
+        if task.id in state["done"]:
+            continue
+        result = play_task(task, state)
+        if result == QUIT:
             return False
+        state["done"][task.id] = result
+        save.save(state)
     print(f"\n{hall.name} пройден. Очков: {state['score']}")
     return True
 
 
 def main():
-    state = {"seed": random.randrange(10**6), "score": 0}
+    state = save.load()
     print(INTRO)
     while True:
-        print("1. Начать")
+        print("1. Продолжить" if state["done"] else "1. Начать")
+        print("2. Начать заново")
         print("0. Выход")
         choice = ask("> ")
         if choice in ("0", "выход", "q"):
@@ -75,6 +81,11 @@ def main():
             for hall in all_halls():
                 if not play_hall(hall, state):
                     break
+        elif choice == "2":
+            if ask("Весь прогресс сотрется, точно? (да/нет) ") == "да":
+                state = save.new_state()
+                save.save(state)
+                print("Ты снова у входа в пещеру")
         else:
             print("Не понял, выбери пункт из меню")
 
