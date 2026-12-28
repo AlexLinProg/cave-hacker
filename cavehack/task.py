@@ -13,6 +13,9 @@ class Task:
     answer: str
     hints: list = field(default_factory=list)
     points: int = 10
+    # другие варианты ответа, которые тоже засчитываем
+    also: list = field(default_factory=list)
 
     def is_correct(self, guess):
-        return normalize(guess) == normalize(self.answer)
+        guess = normalize(guess)
+        return any(guess == normalize(a) for a in [self.answer, *self.also])
