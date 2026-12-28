@@ -24,6 +24,27 @@ def identify(rng):
     )
 
 
+def crack(rng):
+    words = rng.sample(EN, 6)
+    secret = rng.choice(words)
+    digest = hashlib.md5(secret.encode()).hexdigest()
+    listing = ", ".join(words)
+    return Task(
+        id="hash_crack",
+        title="Запертая решетка",
+        text=(
+            f"На решетке замок, а под ним md5 пароля:\n{digest}\n"
+            f"На полу валяется обрывок со словами: {listing}\nКакое из них пароль?"
+        ),
+        answer=secret,
+        hints=[
+            "Хеш не расшифровать, но можно посчитать хеш каждого слова и сравнить",
+            "Так и работает перебор по словарю, только у настоящих словарей миллионы слов",
+            "python -c \"import hashlib; print(hashlib.md5(b'слово').hexdigest())\"",
+        ],
+    )
+
+
 HALL = Hall(
     id="hashes",
     name="Зал отпечатков",
@@ -31,5 +52,5 @@ HALL = Hall(
         "Тут каждое слово превратили в отпечаток - хеш. Обратно его не развернуть,\n"
         "но если знать, что искать, можно сравнить."
     ),
-    makers=[identify],
+    makers=[identify, crack],
 )
