@@ -46,13 +46,12 @@ def crack(rng):
 
 
 def integrity(rng):
-    scrolls = [f"{rng.choice(RU)} спрятан в {rng.randint(2, 99)} шагах от входа" for _ in range(3)]
+    scrolls = [f"{rng.choice(RU)}, шагов от входа: {rng.randint(2, 99)}" for _ in range(3)]
     sums = [hashlib.sha256(text.encode()).hexdigest() for text in scrolls]
     bad = rng.randrange(3)
     # кто-то подменил число в одном свитке, а сумму старую оставил
-    word, _, rest = scrolls[bad].partition(" спрятан в ")
-    steps = int(rest.split()[0])
-    scrolls[bad] = f"{word} спрятан в {steps + rng.randint(1, 9)} шагах от входа"
+    head, _, steps = scrolls[bad].rpartition(" ")
+    scrolls[bad] = f"{head} {int(steps) + rng.randint(1, 9)}"
     lines = [f'{i + 1}. "{text}"\n   sha256: {digest}' for i, (text, digest) in enumerate(zip(scrolls, sums))]
     return Task(
         id="hash_integrity",
