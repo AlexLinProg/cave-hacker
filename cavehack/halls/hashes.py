@@ -1,7 +1,7 @@
 import hashlib
 
 from ..task import Task
-from ..words import EN
+from ..words import EN, RU
 from . import Hall
 
 ALGOS = {"md5": ["md-5"], "sha1": ["sha-1"], "sha256": ["sha-256", "sha2", "sha-2"]}
@@ -45,6 +45,32 @@ def crack(rng):
     )
 
 
+def integrity(rng):
+    scrolls = [f"{rng.choice(RU)} спрятан в {rng.randint(2, 99)} шагах от входа" for _ in range(3)]
+    sums = [hashlib.sha256(text.encode()).hexdigest() for text in scrolls]
+    bad = rng.randrange(3)
+    # кто-то подменил число в одном свитке, а сумму старую оставил
+    word, _, rest = scrolls[bad].partition(" спрятан в ")
+    steps = int(rest.split()[0])
+    scrolls[bad] = f"{word} спрятан в {steps + rng.randint(1, 9)} шагах от входа"
+    lines = [f'{i + 1}. "{text}"\n   sha256: {digest}' for i, (text, digest) in enumerate(zip(scrolls, sums))]
+    return Task(
+        id="hash_integrity",
+        title="Три свитка",
+        text=(
+            "Хранитель записал sha256 каждого свитка, чтобы никто не подделал.\n"
+            + "\n".join(lines)
+            + "\nКакой свиток подменили? (номер)"
+        ),
+        answer=str(bad + 1),
+        hints=[
+            "Посчитай sha256 текста каждого свитка (без кавычек) и сравни с записанным",
+            "Достаточно поменять одну цифру, и хеш станет совсем другим",
+            "python -c \"import hashlib; print(hashlib.sha256('текст'.encode()).hexdigest())\"",
+        ],
+    )
+
+
 HALL = Hall(
     id="hashes",
     name="Зал отпечатков",
@@ -52,5 +78,5 @@ HALL = Hall(
         "Тут каждое слово превратили в отпечаток - хеш. Обратно его не развернуть,\n"
         "но если знать, что искать, можно сравнить."
     ),
-    makers=[identify, crack],
+    makers=[identify, crack, integrity],
 )
