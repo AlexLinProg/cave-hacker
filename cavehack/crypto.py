@@ -15,3 +15,19 @@ def _shift_char(ch, shift):
 
 def caesar(text, shift):
     return "".join(_shift_char(ch, shift) for ch in text)
+
+
+def vigenere(text, key, decrypt=False):
+    shifts = [EN_LOWER.index(k) for k in key.lower() if k in EN_LOWER]
+    if not shifts:
+        raise ValueError("в ключе нет латинских букв")
+    out = []
+    i = 0
+    for ch in text:
+        if ch.lower() in EN_LOWER:
+            shift = shifts[i % len(shifts)]
+            out.append(_shift_char(ch, -shift if decrypt else shift))
+            i += 1
+        else:
+            out.append(ch)
+    return "".join(out)

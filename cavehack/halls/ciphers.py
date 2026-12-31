@@ -1,4 +1,4 @@
-from ..crypto import caesar
+from ..crypto import caesar, vigenere
 from ..task import Task
 from ..words import EN, RU
 from . import Hall
@@ -38,9 +38,29 @@ def caesar_brute(rng):
     )
 
 
+def vigenere_key(rng):
+    key = rng.choice(["ugh", "grr", "bonk", "ooga"])
+    phrase = f"bring the {rng.choice(EN)} to the {rng.choice(EN)}"
+    return Task(
+        id="ciph_vigenere",
+        title="Шифр вождя",
+        text=(
+            f"Вождь пишет хитрее:\n{vigenere(phrase, key)}\n"
+            f"Ключ он кричит каждое утро: \"{key.upper()}!\" Расшифруй фразу."
+        ),
+        answer=phrase,
+        hints=[
+            "Это шифр Виженера: каждая буква сдвигается на свою букву ключа (a=0, b=1 ...)",
+            "Ключ повторяется по кругу и идет только по буквам, пробелы пропускаются",
+            "Первая буква сдвинута назад на первую букву ключа, вторая на вторую и так далее",
+        ],
+        points=15,
+    )
+
+
 HALL = Hall(
     id="ciphers",
     name="Зал шифров",
     intro="Здесь уже не просто запись байтов. Без ключа текст не прочитать, но ключи тут слабые.",
-    makers=[caesar_known, caesar_brute],
+    makers=[caesar_known, caesar_brute, vigenere_key],
 )
