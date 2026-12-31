@@ -1,4 +1,4 @@
-from ..crypto import caesar, vigenere
+from ..crypto import caesar, vigenere, xor_bytes
 from ..task import Task
 from ..words import EN, RU
 from . import Hall
@@ -58,9 +58,32 @@ def vigenere_key(rng):
     )
 
 
+def xor_single(rng):
+    word = rng.choice(EN)
+    message = f"cave:{word}"
+    key = rng.randint(1, 255)
+    code = xor_bytes(message.encode(), bytes([key])).hex()
+    return Task(
+        id="ciph_xor",
+        title="Светящиеся камни",
+        text=(
+            f"Камни мигают байтами:\n{code}\n"
+            "Их поксорили одним байтом. Известно, что сообщение начинается с cave:\n"
+            "Какое слово идет после двоеточия?"
+        ),
+        answer=word,
+        hints=[
+            "XOR обратим: (a ^ k) ^ k = a. И еще a ^ (a ^ k) = k",
+            "Первый байт шифра xor 'c' (0x63) и есть ключ",
+            "bytes(b ^ key for b in bytes.fromhex('...'))",
+        ],
+        points=20,
+    )
+
+
 HALL = Hall(
     id="ciphers",
     name="Зал шифров",
     intro="Здесь уже не просто запись байтов. Без ключа текст не прочитать, но ключи тут слабые.",
-    makers=[caesar_known, caesar_brute, vigenere_key],
+    makers=[caesar_known, caesar_brute, vigenere_key, xor_single],
 )

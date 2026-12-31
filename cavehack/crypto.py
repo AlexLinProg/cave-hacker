@@ -31,3 +31,9 @@ def vigenere(text, key, decrypt=False):
         else:
             out.append(ch)
     return "".join(out)
+
+
+def xor_bytes(data, key):
+    if not key:
+        raise ValueError("пустой ключ")
+    return bytes(b ^ key[i % len(key)] for i, b in enumerate(data))
