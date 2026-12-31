@@ -70,6 +70,32 @@ def integrity(rng):
     )
 
 
+def salted(rng):
+    words = rng.sample(EN, 6)
+    secret = rng.choice(words)
+    rows = []
+    for name in ("Грр", "Ухх"):
+        salt = "".join(rng.choice("abcdef0123456789") for _ in range(8))
+        digest = hashlib.sha256((salt + secret).encode()).hexdigest()
+        rows.append(f"{name}: {salt}${digest}")
+    return Task(
+        id="hash_salt",
+        title="Племенная книга",
+        text=(
+            "В книге племени записаны пароли двух охотников:\n"
+            + "\n".join(rows)
+            + "\nГоворят, пароль у них одинаковый, но отпечатки совсем разные.\n"
+            f"Пароль одно из слов: {', '.join(words)}. Какое?"
+        ),
+        answer=secret,
+        hints=[
+            "До знака $ - соль, случайная строка. Ее приклеивают к паролю перед хешированием",
+            "Поэтому одинаковые пароли дают разные хеши, и заранее посчитанные таблицы не помогают",
+            "Хеш тут это sha256(соль + пароль), перебери слова с солью Грра",
+        ],
+    )
+
+
 HALL = Hall(
     id="hashes",
     name="Зал отпечатков",
@@ -77,5 +103,5 @@ HALL = Hall(
         "Тут каждое слово превратили в отпечаток - хеш. Обратно его не развернуть,\n"
         "но если знать, что искать, можно сравнить."
     ),
-    makers=[identify, crack, integrity],
+    makers=[identify, crack, integrity, salted],
 )
