@@ -92,9 +92,42 @@ def breached_user(rng):
     )
 
 
+PAGES = ["/", "/paintings", "/fire.png", "/hunt?day=2", "/hunt?day=5", "/mammoth.jpg", "/tribe"]
+PROBES = ["/admin", "/backup.zip", "/.git/config", "/wp-login.php", "/old"]
+INJECTION = "/hunt?day=3%27%20OR%20%271%27%3D%271"
+
+
+def web_attack(rng):
+    attacker, *visitors = _ips(rng, 4)
+    attack = [(attacker, path, 404) for path in rng.sample(PROBES, 3)]
+    attack.append((attacker, INJECTION, 200))
+    normal = [[(ip, rng.choice(PAGES), 200) for _ in range(rng.randint(2, 4))] for ip in visitors]
+    lines = []
+    minute = rng.randint(10, 40)
+    for second, (ip, path, code) in enumerate(_interleave(rng, attack, *normal)):
+        lines.append(f'{ip} - - [25/Dec/2026:04:{minute + second // 6:02d}:{second * 9 % 60:02d}] '
+                     f'"GET {path} HTTP/1.1" {code} {rng.randint(200, 9000)}')
+    return Task(
+        id="log_web",
+        title="Наскальный сайт",
+        text=(
+            "У племени есть сайт с наскальными рисунками. Вот его журнал:\n"
+            + "\n".join(lines)
+            + "\nКто пытался взломать сайт? (адрес)"
+        ),
+        answer=attacker,
+        hints=[
+            "404 - страницы нет. Кто-то перебирает типичные адреса вроде /admin",
+            "Раскодируй адреса с %27 и %20, это знакомое url-кодирование из первого зала",
+            "' OR '1'='1 - классическая SQL-инъекция, условие всегда истинно",
+        ],
+        points=15,
+    )
+
+
 HALL = Hall(
     id="logs",
     name="Зал журналов",
     intro="Сторожа пещеры записывают каждого, кто подходит к воротам. Пора почитать их записи.",
-    makers=[brute_ip, breached_user],
+    makers=[brute_ip, breached_user, web_attack],
 )
