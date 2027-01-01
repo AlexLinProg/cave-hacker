@@ -19,6 +19,6 @@ class Hall:
 
 
 def all_halls():
-    from . import ciphers, encodings, hashes, logs
+    from . import ciphers, encodings, final, hashes, logs
 
-    return [encodings.HALL, hashes.HALL, ciphers.HALL, logs.HALL]
+    return [encodings.HALL, hashes.HALL, ciphers.HALL, logs.HALL, final.HALL]
