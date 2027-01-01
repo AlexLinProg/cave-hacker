@@ -14,7 +14,10 @@ def _ips(rng, count):
     result = set()
     while len(result) < count:
         result.add(_ip(rng))
-    return sorted(result)
+    # set без сортировки дает разный порядок между запусками
+    result = sorted(result)
+    rng.shuffle(result)
+    return result
 
 
 def _gate_log(rng, events):
@@ -44,9 +47,7 @@ def _interleave(rng, *streams):
 
 
 def brute_ip(rng):
-    ips = _ips(rng, 4)
-    rng.shuffle(ips)
-    attacker, *others = ips
+    attacker, *others = _ips(rng, 4)
     events = [(False, rng.choice(USERS), attacker) for _ in range(7)]
     for ip in others:
         events += [(False, rng.choice(USERS), ip) for _ in range(rng.randint(1, 3))]
