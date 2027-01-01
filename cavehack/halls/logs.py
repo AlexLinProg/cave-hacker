@@ -31,6 +31,18 @@ def _gate_log(rng, events):
     return "\n".join(lines)
 
 
+def _interleave(rng, *streams):
+    # перемешать события, но внутри каждого потока сохранить порядок
+    streams = [list(s) for s in streams if s]
+    result = []
+    while streams:
+        stream = rng.choice(streams)
+        result.append(stream.pop(0))
+        if not stream:
+            streams.remove(stream)
+    return result
+
+
 def brute_ip(rng):
     ips = _ips(rng, 4)
     rng.shuffle(ips)
@@ -52,9 +64,36 @@ def brute_ip(rng):
     )
 
 
+def breached_user(rng):
+    attacker, *others = _ips(rng, 4)
+    victim = rng.choice(USERS)
+    attack = [(False, victim, attacker) for _ in range(rng.randint(6, 9))]
+    attack.append((True, victim, attacker))
+    normal = []
+    for ip in others:
+        user = rng.choice([u for u in USERS if u != victim])
+        if rng.random() < 0.5:
+            normal.append((False, user, ip))
+        normal.append((True, user, ip))
+    return Task(
+        id="log_breach",
+        title="Кто-то вошел",
+        text=(
+            f"Еще одна ночь у ворот:\n{_gate_log(rng, _interleave(rng, attack, normal))}\n"
+            "Похоже, в этот раз перебор удался. Чей аккаунт взломали?"
+        ),
+        answer=victim,
+        hints=[
+            "Сначала найди адрес, с которого много неудачных попыток",
+            "Теперь посмотри, был ли с этого адреса Accepted password",
+        ],
+        points=15,
+    )
+
+
 HALL = Hall(
     id="logs",
     name="Зал журналов",
     intro="Сторожа пещеры записывают каждого, кто подходит к воротам. Пора почитать их записи.",
-    makers=[brute_ip],
+    makers=[brute_ip, breached_user],
 )
