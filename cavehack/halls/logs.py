@@ -104,8 +104,9 @@ def web_attack(rng):
     normal = [[(ip, rng.choice(PAGES), 200) for _ in range(rng.randint(2, 4))] for ip in visitors]
     lines = []
     minute = rng.randint(10, 40)
-    for second, (ip, path, code) in enumerate(_interleave(rng, attack, *normal)):
-        lines.append(f'{ip} - - [25/Dec/2026:04:{minute + second // 6:02d}:{second * 9 % 60:02d}] '
+    for i, (ip, path, code) in enumerate(_interleave(rng, attack, *normal)):
+        t = minute * 60 + i * 9
+        lines.append(f'{ip} - - [25/Dec/2026:04:{t // 60:02d}:{t % 60:02d}] '
                      f'"GET {path} HTTP/1.1" {code} {rng.randint(200, 9000)}')
     return Task(
         id="log_web",
